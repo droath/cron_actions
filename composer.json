@@ -1,0 +1,106 @@
+{
+    "name": "drupal/cron_actions",
+    "description": "Provides a flexible, plugin-based system for executing scheduled actions with context-aware evaluation",
+    "type": "drupal-module",
+    "version": "2.0.0",
+    "license": "GPL-2.0+",
+    "prefer-stable": true,
+    "minimum-stability": "dev",
+    "homepage": "https://www.drupal.org/project/cron_actions",
+    "authors": [
+        {
+            "name": "Travis Tomka",
+            "email": "underoathosx@gmail.com",
+            "homepage": "https://www.drupal.org/u/droath"
+        }
+    ],
+    "config": {
+        "allow-plugins": {
+            "composer/installers": true,
+            "cweagans/composer-patches": true,
+            "drupal/core-composer-scaffold": true,
+            "php-http/discovery": true,
+            "phpstan/extension-installer": true,
+            "tbachert/spi": true,
+            "dealerdirect/phpcodesniffer-composer-installer": true
+        }
+    },
+    "scripts": {
+        "test": "vendor/bin/paratest",
+        "analyse": "vendor/bin/phpstan analyse",
+        "format": [
+            "vendor/bin/ecs --fix",
+            "vendor/bin/phpcbf"
+
+        ]
+    },
+    "repositories": [
+        {
+            "type": "composer",
+            "url": "https://packages.drupal.org/8"
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "Drupal\\cron_actions\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Drupal\\Tests\\cron_actions\\": "tests/src/"
+        }
+    },
+    "require": {
+        "ext-json": "*"
+    },
+    "require-dev": {
+        "composer/installers": "^1 || ^2",
+        "drupal/core-composer-scaffold": "^10 || ^11",
+        "cweagans/composer-patches": "~1.0",
+        "drupal/core-recommended": "^10 || ^11",
+        "drupal/core-dev": "^10 || ^11",
+        "php-parallel-lint/php-parallel-lint": "^1.2",
+        "drush/drush": "^13.6",
+        "drupal/admin_toolbar": "^3.6",
+        "drupal/devel_entity_updates": "^5.0@RC",
+        "brianium/paratest": "^7.8",
+        "phpstan/phpstan": "^2.1",
+        "phpstan/extension-installer": "^1.4",
+        "mglaman/phpstan-drupal": "^2.0",
+        "phpstan/phpstan-deprecation-rules": "^2.0",
+        "symplify/easy-coding-standard": "^13.0",
+        "drupal/token": "^1.17"
+    },
+    "extra": {
+        "installer-paths": {
+            "web/core": [
+                "type:drupal-core"
+            ],
+            "web/libraries/{$name}": [
+                "type:drupal-library"
+            ],
+            "web/modules/contrib/{$name}": [
+                "type:drupal-module"
+            ],
+            "web/profiles/contrib/{$name}": [
+                "type:drupal-profile"
+            ],
+            "web/themes/contrib/{$name}": [
+                "type:drupal-theme"
+            ],
+            "drush/{$name}": [
+                "type:drupal-drush"
+            ]
+        },
+        "drupal-scaffold": {
+            "locations": {
+                "web-root": "web/"
+            }
+        },
+        "drush": {
+            "services": {
+                "drush.services.yml": "^9 || ^10 || ^11"
+            }
+        }
+    }
+}

@@ -1,0 +1,23 @@
+cron_actions.enable:
+  path: '/admin/config/system/cron-actions/{cron_actions_config}/enable'
+  defaults:
+    _controller: '\Drupal\cron_actions\Controller\CronActionsController::enable'
+    _title: 'Enable cron action'
+  requirements:
+    _permission: 'administer cron actions'
+  options:
+    parameters:
+      cron_actions_config:
+        type: entity:cron_actions_config
+
+cron_actions.disable:
+  path: '/admin/config/system/cron-actions/{cron_actions_config}/disable'
+  defaults:
+    _controller: '\Drupal\cron_actions\Controller\CronActionsController::disable'
+    _title: 'Disable cron action'
+  requirements:
+    _permission: 'administer cron actions'
+  options:
+    parameters:
+      cron_actions_config:
+        type: entity:cron_actions_config

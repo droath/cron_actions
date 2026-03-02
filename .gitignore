@@ -1,0 +1,12 @@
+/bin
+/web
+/vendor
+/reports
+/recipes
+/docs
+/.claude
+CLAUDE.md
+/agent-os
+/composer.lock
+/.editorconfig
+/.gitattributes

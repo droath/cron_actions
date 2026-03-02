@@ -1,0 +1,37 @@
+<?php
+
+/**
+ * @file
+ * Provides a flexible, plugin-based system for executing scheduled actions.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Routing\RouteMatchInterface;
+
+/**
+ * Implements hook_help().
+ */
+function cron_actions_help(string $route_name, RouteMatchInterface $route_match): string {
+  if ($route_name === 'help.page.cron_actions') {
+    return '<p>' . t('Provides a plugin-based system for executing scheduled actions with context-aware evaluation and cooldown throttling.') . '</p>';
+  }
+  return '';
+}
+
+/**
+ * Implements hook_cron().
+ */
+function cron_actions_cron(): void {
+  \Drupal::service('cron_actions.scheduler')->run();
+}
+
+/**
+ * Implements hook_mail().
+ */
+function cron_actions_mail(string $key, array &$message, array $params): void {
+  if ($key === 'cron_actions_mail') {
+    $message['subject'] = $params['subject'];
+    $message['body'] = $params['body'];
+  }
+}

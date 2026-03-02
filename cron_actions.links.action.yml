@@ -1,0 +1,5 @@
+cron_actions.add:
+  route_name: entity.cron_actions_config.add_form
+  title: 'Add cron action'
+  appears_on:
+    - entity.cron_actions_config.collection

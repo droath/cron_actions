@@ -1,0 +1,35 @@
+services:
+  cron_actions.scheduler:
+    class: Drupal\cron_actions\Service\CronActionsScheduler
+    arguments:
+      - '@entity_type.manager'
+      - '@queue'
+      - '@state'
+      - '@cron_actions.throttle_manager'
+      - '@logger.channel.cron_actions'
+
+  cron_actions.throttle_manager:
+    class: Drupal\cron_actions\Service\ThrottleManager
+    arguments:
+      - '@database'
+      - '@state'
+      - '@entity_type.manager'
+      - '@logger.channel.cron_actions'
+
+  cron_actions.source_manager:
+    class: Drupal\cron_actions\Plugin\CronActionSource\CronActionSourceManager
+    arguments:
+      - '@container.namespaces'
+      - '@cache.discovery'
+      - '@module_handler'
+
+  cron_actions.action_manager:
+    class: Drupal\cron_actions\Plugin\CronAction\CronActionManager
+    arguments:
+      - '@container.namespaces'
+      - '@cache.discovery'
+      - '@module_handler'
+
+  logger.channel.cron_actions:
+    parent: logger.channel_base
+    arguments: ['cron_actions']

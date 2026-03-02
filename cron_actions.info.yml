@@ -1,0 +1,5 @@
+php: 8.2
+type: module
+name: Cron Actions
+description: Provides a flexible, plugin-based system for executing scheduled actions with context-aware evaluation.
+core_version_requirement: ^10 || ^11

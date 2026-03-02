@@ -1,0 +1,4 @@
+administer cron actions:
+  title: 'Administer cron actions'
+  description: 'Create, edit, and delete cron action configurations.'
+  restrict access: true

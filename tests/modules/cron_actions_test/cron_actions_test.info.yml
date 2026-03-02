@@ -1,0 +1,7 @@
+name: 'Cron Actions Test'
+type: module
+description: 'Test fixtures module for Cron Actions testing. Provides configurable mock plugins.'
+package: Testing
+core_version_requirement: ^10 || ^11
+dependencies:
+  - cron_actions:cron_actions

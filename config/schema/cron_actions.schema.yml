@@ -1,0 +1,38 @@
+cron_actions_config.*:
+  type: config_entity
+  label: 'Cron action configuration'
+  mapping:
+    id:
+      type: string
+      label: 'Machine name'
+    label:
+      type: label
+      label: 'Label'
+    status:
+      type: boolean
+      label: 'Enabled'
+    interval:
+      type: string
+      label: 'Interval'
+      constraints:
+        Choice:
+          choices: [hourly, daily, weekly]
+    source_id:
+      type: string
+      label: 'Source plugin ID'
+    source_configuration:
+      type: mapping
+      label: 'Source plugin configuration'
+      sequence:
+        type: ignore
+    action_id:
+      type: string
+      label: 'Action plugin ID'
+    action_configuration:
+      type: mapping
+      label: 'Action plugin configuration'
+      sequence:
+        type: ignore
+    cooldown_days:
+      type: integer
+      label: 'Cooldown days'

@@ -1,0 +1,52 @@
+<?php
+
+/**
+ * @file
+ * Install, update and uninstall functions for the Cron Actions module.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_schema().
+ */
+function cron_actions_schema(): array {
+  $schema['cron_actions_throttle'] = [
+    'description' => 'Tracks processed contexts to prevent duplicate action executions within cooldown periods.',
+    'fields' => [
+      'id' => [
+        'description' => 'Primary key.',
+        'type' => 'serial',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+      ],
+      'cron_action_id' => [
+        'description' => 'The cron action config entity ID.',
+        'type' => 'varchar',
+        'length' => 255,
+        'not null' => TRUE,
+      ],
+      'context_id' => [
+        'description' => 'The unique context identifier from the source plugin.',
+        'type' => 'varchar',
+        'length' => 255,
+        'not null' => TRUE,
+      ],
+      'processed_at' => [
+        'description' => 'Unix timestamp when the context was last processed.',
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+      ],
+    ],
+    'primary key' => ['id'],
+    'unique keys' => [
+      'idx_lookup' => ['cron_action_id', 'context_id'],
+    ],
+    'indexes' => [
+      'idx_cleanup' => ['processed_at'],
+    ],
+  ];
+
+  return $schema;
+}
