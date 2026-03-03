@@ -329,7 +329,7 @@ class CronActionsQueueWorkerTest extends KernelTestBase {
       'id' => $id,
       'label' => ucfirst(str_replace('_', ' ', $id)),
       'status' => TRUE,
-      'interval' => 'daily',
+      'cron_expression' => '0 0 * * *',
       'source_id' => 'test_source',
       'action_id' => 'test_action',
       'cooldown_days' => $cooldownDays,

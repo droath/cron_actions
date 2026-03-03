@@ -50,3 +50,27 @@ function cron_actions_schema(): array {
 
   return $schema;
 }
+
+/**
+ * Migrate interval field to cron_expression on all cron action config entities.
+ */
+function cron_actions_update_10001(): string {
+  $map = [
+    'hourly' => '0 * * * *',
+    'daily'  => '0 0 * * *',
+    'weekly' => '0 0 * * 0',
+  ];
+
+  $storage = \Drupal::entityTypeManager()->getStorage('cron_actions_config');
+  $entities = $storage->loadMultiple();
+  $count = 0;
+
+  foreach ($entities as $entity) {
+    $interval = $entity->get('interval') ?? 'daily';
+    $entity->set('cron_expression', $map[$interval] ?? '0 0 * * *');
+    $entity->save();
+    $count++;
+  }
+
+  return "Migrated $count cron action(s) from interval to cron_expression.";
+}

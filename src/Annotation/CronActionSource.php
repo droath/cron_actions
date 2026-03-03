@@ -22,9 +22,7 @@ use Drupal\Component\Annotation\Plugin;
  * @Annotation
  */
 class CronActionSource extends Plugin {
-  /**
-   * The plugin ID.
-   */
+  /** The plugin ID. */
   public string $id;
 
   /**

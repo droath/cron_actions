@@ -90,7 +90,7 @@ class CronActionsAdminTest extends BrowserTestBase {
 
     $this->assertSession()->statusCodeEquals(200);
     $this->assertSession()->fieldExists('Label');
-    $this->assertSession()->fieldExists('Interval');
+    $this->assertSession()->fieldExists('Cron expression');
     $this->assertSession()->fieldExists('Cooldown days');
   }
 
@@ -103,7 +103,7 @@ class CronActionsAdminTest extends BrowserTestBase {
     $this->submitForm([
       'label' => 'Test Cron Action',
       'id' => 'test_cron_action',
-      'interval' => 'daily',
+      'cron_expression' => '0 0 * * *',
       'source_section[source_id]' => 'test_source',
       'action_section[action_id]' => 'test_action',
       'throttle_section[cooldown_days]' => '7',
@@ -115,7 +115,7 @@ class CronActionsAdminTest extends BrowserTestBase {
     $entity = CronActionsConfigEntity::load('test_cron_action');
     $this->assertNotNull($entity);
     $this->assertEquals('Test Cron Action', $entity->label());
-    $this->assertEquals('daily', $entity->getInterval());
+    $this->assertEquals('0 0 * * *', $entity->getCronExpression());
     $this->assertEquals('test_source', $entity->getSourceId());
     $this->assertEquals('test_action', $entity->getActionId());
     $this->assertEquals(7, $entity->getCooldownDays());
@@ -125,7 +125,7 @@ class CronActionsAdminTest extends BrowserTestBase {
    * Tests editing an existing cron action via the admin UI.
    */
   public function testEditCronAction(): void {
-    $this->createTestEntity('edit_test', 'Edit Test', 'daily', 'test_source', 'test_action', 0);
+    $this->createTestEntity('edit_test', 'Edit Test', '0 0 * * *', 'test_source', 'test_action', 0);
 
     $this->drupalGet('/admin/config/system/cron-actions/edit_test/edit');
     $this->assertSession()->statusCodeEquals(200);
@@ -133,7 +133,7 @@ class CronActionsAdminTest extends BrowserTestBase {
 
     $this->submitForm([
       'label' => 'Edit Test Updated',
-      'interval' => 'weekly',
+      'cron_expression' => '0 0 * * 0',
       'throttle_section[cooldown_days]' => '14',
     ], 'Save');
 
@@ -142,7 +142,7 @@ class CronActionsAdminTest extends BrowserTestBase {
     $entity = CronActionsConfigEntity::load('edit_test');
     $this->assertNotNull($entity);
     $this->assertEquals('Edit Test Updated', $entity->label());
-    $this->assertEquals('weekly', $entity->getInterval());
+    $this->assertEquals('0 0 * * 0', $entity->getCronExpression());
     $this->assertEquals(14, $entity->getCooldownDays());
   }
 
@@ -150,7 +150,7 @@ class CronActionsAdminTest extends BrowserTestBase {
    * Tests deleting a cron action via the admin UI.
    */
   public function testDeleteCronAction(): void {
-    $this->createTestEntity('delete_test', 'Delete Test', 'daily', 'test_source', 'test_action', 0);
+    $this->createTestEntity('delete_test', 'Delete Test', '0 0 * * *', 'test_source', 'test_action', 0);
 
     $this->drupalGet('/admin/config/system/cron-actions/delete_test/delete');
     $this->assertSession()->statusCodeEquals(200);
@@ -168,7 +168,7 @@ class CronActionsAdminTest extends BrowserTestBase {
    * Tests that the list page shows created cron actions with operation links.
    */
   public function testListPageShowsEntitiesWithOperations(): void {
-    $this->createTestEntity('list_test', 'List Test Action', 'hourly', 'test_source', 'test_action', 0);
+    $this->createTestEntity('list_test', 'List Test Action', '0 * * * *', 'test_source', 'test_action', 0);
 
     $this->drupalGet('/admin/config/system/cron-actions');
 
@@ -181,7 +181,7 @@ class CronActionsAdminTest extends BrowserTestBase {
    * Tests that an enabled entity shows a Disable operation link on the list.
    */
   public function testEnabledEntityShowsDisableOperation(): void {
-    $this->createTestEntity('enabled_test', 'Enabled Test', 'daily', 'test_source', 'test_action', 0, TRUE);
+    $this->createTestEntity('enabled_test', 'Enabled Test', '0 0 * * *', 'test_source', 'test_action', 0, TRUE);
 
     $this->drupalGet('/admin/config/system/cron-actions');
 
@@ -193,7 +193,7 @@ class CronActionsAdminTest extends BrowserTestBase {
    * Tests that a disabled entity shows an Enable operation link on the list.
    */
   public function testDisabledEntityShowsEnableOperation(): void {
-    $this->createTestEntity('disabled_test', 'Disabled Test', 'daily', 'test_source', 'test_action', 0, FALSE);
+    $this->createTestEntity('disabled_test', 'Disabled Test', '0 0 * * *', 'test_source', 'test_action', 0, FALSE);
 
     $this->drupalGet('/admin/config/system/cron-actions');
 
@@ -205,7 +205,7 @@ class CronActionsAdminTest extends BrowserTestBase {
    * Tests disabling a cron action via the disable route.
    */
   public function testDisableCronAction(): void {
-    $this->createTestEntity('toggle_disable_test', 'Toggle Disable Test', 'daily', 'test_source', 'test_action', 0, TRUE);
+    $this->createTestEntity('toggle_disable_test', 'Toggle Disable Test', '0 0 * * *', 'test_source', 'test_action', 0, TRUE);
 
     $this->drupalGet('/admin/config/system/cron-actions/toggle_disable_test/disable');
 
@@ -221,7 +221,7 @@ class CronActionsAdminTest extends BrowserTestBase {
    * Tests enabling a cron action via the enable route.
    */
   public function testEnableCronAction(): void {
-    $this->createTestEntity('toggle_enable_test', 'Toggle Enable Test', 'daily', 'test_source', 'test_action', 0, FALSE);
+    $this->createTestEntity('toggle_enable_test', 'Toggle Enable Test', '0 0 * * *', 'test_source', 'test_action', 0, FALSE);
 
     $this->drupalGet('/admin/config/system/cron-actions/toggle_enable_test/enable');
 
@@ -242,7 +242,7 @@ class CronActionsAdminTest extends BrowserTestBase {
     $this->submitForm([
       'label' => 'No Cooldown Action',
       'id' => 'no_cooldown_action',
-      'interval' => 'hourly',
+      'cron_expression' => '0 * * * *',
       'source_section[source_id]' => 'test_source',
       'action_section[action_id]' => 'test_action',
       'throttle_section[cooldown_days]' => '0',
@@ -277,8 +277,8 @@ class CronActionsAdminTest extends BrowserTestBase {
    *   The entity machine name.
    * @param string $label
    *   The human-readable label.
-   * @param string $interval
-   *   One of: hourly, daily, weekly.
+   * @param string $cronExpression
+   *   Standard 5-field cron expression.
    * @param string $sourceId
    *   The source plugin ID.
    * @param string $actionId
@@ -291,7 +291,7 @@ class CronActionsAdminTest extends BrowserTestBase {
   private function createTestEntity(
     string $id,
     string $label,
-    string $interval,
+    string $cronExpression,
     string $sourceId,
     string $actionId,
     int $cooldownDays,
@@ -301,7 +301,7 @@ class CronActionsAdminTest extends BrowserTestBase {
       'id' => $id,
       'label' => $label,
       'status' => $status,
-      'interval' => $interval,
+      'cron_expression' => $cronExpression,
       'source_id' => $sourceId,
       'source_configuration' => [],
       'action_id' => $actionId,

@@ -92,16 +92,13 @@ class CronActionsConfigEntityForm extends EntityForm {
       '#default_value' => $entity->status(),
     ];
 
-    $form['interval'] = [
-      '#type' => 'select',
-      '#title' => $this->t('Interval'),
-      '#options' => [
-        'hourly' => $this->t('Hourly'),
-        'daily' => $this->t('Daily'),
-        'weekly' => $this->t('Weekly'),
-      ],
-      '#default_value' => $entity->getInterval(),
+    $form['cron_expression'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('Cron expression'),
+      '#description' => $this->t('Standard 5-field cron expression. Use the <a href="https://uptimerobot.com/free-tools/cron-expression-generator" target="_blank">cron expression generator</a> to build your schedule.'),
+      '#default_value' => $entity->getCronExpression(),
       '#required' => TRUE,
+      '#maxlength' => 255,
     ];
 
     $form['source_section'] = $this->buildSourceSection($form_state, $entity);

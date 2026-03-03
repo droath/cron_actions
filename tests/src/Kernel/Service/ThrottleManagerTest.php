@@ -422,7 +422,7 @@ class ThrottleManagerTest extends KernelTestBase {
       'id' => $id,
       'label' => 'Test Cleanup Action',
       'status' => TRUE,
-      'interval' => 'daily',
+      'cron_expression' => '0 0 * * *',
       'source_id' => 'test_source',
       'action_id' => 'test_action',
       'cooldown_days' => $cooldownDays,

@@ -11,12 +11,9 @@ cron_actions_config.*:
     status:
       type: boolean
       label: 'Enabled'
-    interval:
+    cron_expression:
       type: string
-      label: 'Interval'
-      constraints:
-        Choice:
-          choices: [hourly, daily, weekly]
+      label: 'Cron expression'
     source_id:
       type: string
       label: 'Source plugin ID'

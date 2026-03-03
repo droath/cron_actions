@@ -12,11 +12,11 @@ use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\cron_actions\Entity\CronActionsConfigEntity;
 
 /**
- * Handles cron hook logic, interval checking, and queue item creation.
+ * Handles cron hook logic, schedule checking, and queue item creation.
  *
  * Evaluates all enabled cron actions on each cron run, determines which are
- * due for execution based on interval tracking, and creates queue items for
- * each eligible context yielded by the source plugin.
+ * due for execution based on cron expression evaluation, and creates queue
+ * items for each eligible context yielded by the source plugin.
  */
 class CronActionsScheduler {
   public function __construct(
@@ -89,7 +89,7 @@ class CronActionsScheduler {
   }
 
   /**
-   * Checks if a cron action's interval has elapsed since the last run.
+   * Checks if a cron action's cron expression is due for execution.
    *
    * @param \Drupal\cron_actions\Entity\CronActionsConfigEntity $cronAction
    *   The cron action configuration entity.
@@ -97,7 +97,14 @@ class CronActionsScheduler {
   private function isActionDue(CronActionsConfigEntity $cronAction): bool {
     $lastRun = (int) $this->state->get('cron_actions.last_run.' . $cronAction->id(), 0);
 
-    return ($lastRun + $cronAction->getIntervalSeconds()) <= time();
+    if ($lastRun === 0) {
+      return TRUE;
+    }
+
+    $cron = new \Cron\CronExpression($cronAction->getCronExpression());
+    $nextRun = $cron->getNextRunDate(\DateTimeImmutable::createFromFormat('U', (string) $lastRun));
+
+    return $nextRun->getTimestamp() <= time();
   }
 
   /**

@@ -19,7 +19,7 @@ use PHPUnit\Framework\Attributes\Group;
  * updates the last-run timestamp in state.
  *
  * The scheduler makes decisions based on:
- *  - Whether (lastRun + intervalSeconds) <= now (interval elapsed)
+ *  - Whether the cron expression next run date has been reached since last_run
  *  - Whether cooldown throttling should skip a given context
  *
  * Test fixture notes:
@@ -29,7 +29,7 @@ use PHPUnit\Framework\Attributes\Group;
  *  - Tests that verify queue item creation use a pre-seeded test source
  *    accessed via the entity's getSourcePlugin() before the scheduler runs,
  *    but the scheduler creates a fresh plugin instance. Therefore, queue item
- *    count tests rely on direct source+queue integration, while interval and
+ *    count tests rely on direct source+queue integration, while schedule and
  *    state tests use the scheduler end-to-end.
  */
 #[CoversClass(CronActionsScheduler::class)]
@@ -106,15 +106,15 @@ class CronActionsSchedulerTest extends KernelTestBase {
   }
 
   /**
-   * Tests that run() skips a cron action when the interval has not elapsed.
+   * Tests that run() skips a cron action when the schedule is not due.
    *
-   * If last_run + intervalSeconds > now, the state must not be updated and
-   * no queue items must be created.
+   * If the cron expression next run date is in the future, the state must not
+   * be updated and no queue items must be created.
    */
   public function testRunSkipsActionWhenIntervalHasNotElapsed(): void {
-    // Arrange — set last_run to right now so interval has not yet elapsed
+    // Arrange — set last_run to right now so next run is still in the future
     $actionId = 'not_due_action';
-    $this->createCronAction($actionId, 'daily');
+    $this->createCronAction($actionId, '0 0 * * *');
 
     $stateKey = 'cron_actions.last_run.' . $actionId;
     $state = $this->container->get('state');
@@ -129,16 +129,15 @@ class CronActionsSchedulerTest extends KernelTestBase {
   }
 
   /**
-   * Tests that run() processes an action when its interval has just elapsed.
+   * Tests that run() processes an action when its schedule is due.
    *
-   * When last_run is set such that the interval has just passed
-   * (last_run + intervalSeconds <= now), the action must run and
-   * last_run must be refreshed.
+   * When last_run is set such that the cron expression next run date is now or
+   * in the past, the action must run and last_run must be refreshed.
    */
   public function testRunProcessesActionWhenIntervalHasElapsed(): void {
-    // Arrange — daily interval; set last_run to just over 24 hours ago
+    // Arrange — daily expression; set last_run to just over 24 hours ago
     $actionId = 'elapsed_action';
-    $this->createCronAction($actionId, 'daily');
+    $this->createCronAction($actionId, '0 0 * * *');
     $dailySeconds = 86400;
 
     $state = $this->container->get('state');
@@ -168,7 +167,7 @@ class CronActionsSchedulerTest extends KernelTestBase {
       'id' => 'disabled_action',
       'label' => 'Disabled Action',
       'status' => FALSE,
-      'interval' => 'daily',
+      'cron_expression' => '0 0 * * *',
       'source_id' => 'test_source',
       'source_configuration' => [],
       'action_id' => 'test_action',
@@ -231,7 +230,7 @@ class CronActionsSchedulerTest extends KernelTestBase {
    */
   public function testRunCompletesWithoutErrorWhenCooldownIsZero(): void {
     // Arrange
-    $this->createCronAction('zero_cooldown_action', 'daily', 0);
+    $this->createCronAction('zero_cooldown_action', '0 0 * * *', 0);
 
     // Act & Assert — must not throw
     $this->scheduler->run();
@@ -250,7 +249,7 @@ class CronActionsSchedulerTest extends KernelTestBase {
    */
   public function testRunCompletesWithoutErrorWhenCooldownIsSet(): void {
     // Arrange
-    $this->createCronAction('has_cooldown_action', 'daily', 7);
+    $this->createCronAction('has_cooldown_action', '0 0 * * *', 7);
 
     // Act & Assert — must not throw
     $this->scheduler->run();
@@ -276,7 +275,7 @@ class CronActionsSchedulerTest extends KernelTestBase {
     // Arrange — action with cooldown
     $actionId = 'throttle_check_action';
     $contextId = 'user:99';
-    $this->createCronAction($actionId, 'daily', 7);
+    $this->createCronAction($actionId, '0 0 * * *', 7);
 
     // Pre-seed the throttle table
     $this->container->get('database')
@@ -332,12 +331,13 @@ class CronActionsSchedulerTest extends KernelTestBase {
   /**
    * Tests that run() does not update last_run when the action is not due.
    *
-   * If the interval has not elapsed, the state must remain unchanged.
+   * If the cron expression next run date is in the future, the state must
+   * remain unchanged.
    */
   public function testRunDoesNotUpdateLastRunWhenActionIsNotDue(): void {
-    // Arrange — last run set to now (interval not elapsed)
+    // Arrange — last run set to now (next scheduled run still in future)
     $actionId = 'no_state_update_action';
-    $this->createCronAction($actionId, 'daily');
+    $this->createCronAction($actionId, '0 0 * * *');
     $stateKey = 'cron_actions.last_run.' . $actionId;
     $state = $this->container->get('state');
     $originalTimestamp = time();
@@ -363,8 +363,8 @@ class CronActionsSchedulerTest extends KernelTestBase {
    */
   public function testRunProcessesMultipleEnabledActionsIndependently(): void {
     // Arrange — two independent due actions
-    $this->createCronAction('multi_action_a', 'daily');
-    $this->createCronAction('multi_action_b', 'daily');
+    $this->createCronAction('multi_action_a', '0 0 * * *');
+    $this->createCronAction('multi_action_b', '0 0 * * *');
 
     $state = $this->container->get('state');
     $beforeRun = time();
@@ -387,9 +387,9 @@ class CronActionsSchedulerTest extends KernelTestBase {
    */
   public function testRunOnlyProcessesDueActionsFromMixedSet(): void {
     // Arrange — one due, one not due
-    $this->createCronAction('due_mixed', 'daily');
+    $this->createCronAction('due_mixed', '0 0 * * *');
 
-    $this->createCronAction('not_due_mixed', 'daily');
+    $this->createCronAction('not_due_mixed', '0 0 * * *');
     $notDueTimestamp = time();
     $this->container->get('state')->set(
       'cron_actions.last_run.not_due_mixed',
@@ -421,21 +421,21 @@ class CronActionsSchedulerTest extends KernelTestBase {
    *
    * @param string $id
    *   Machine name for the config entity.
-   * @param string $interval
-   *   One of 'hourly', 'daily', 'weekly'.
+   * @param string $cronExpression
+   *   Standard 5-field cron expression.
    * @param int $cooldownDays
    *   Cooldown period in days (0 = no throttling).
    */
   private function createCronAction(
     string $id,
-    string $interval = 'daily',
+    string $cronExpression = '0 0 * * *',
     int $cooldownDays = 0,
   ): void {
     CronActionsConfigEntity::create([
       'id' => $id,
       'label' => ucfirst(str_replace('_', ' ', $id)),
       'status' => TRUE,
-      'interval' => $interval,
+      'cron_expression' => $cronExpression,
       'source_id' => 'test_source',
       'source_configuration' => [],
       'action_id' => 'test_action',

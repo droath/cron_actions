@@ -9,11 +9,10 @@ use Drupal\Core\DependencyInjection\ContainerBuilder;
 use Drupal\Core\Entity\EntityTypeInterface;
 use Drupal\Tests\UnitTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 
 /**
- * Unit tests for CronActionsConfigEntity interval conversion methods.
+ * Unit tests for CronActionsConfigEntity cron expression methods.
  *
  * Focuses on the pure-logic methods of the config entity that can be verified
  * without a database or full Drupal bootstrap.
@@ -21,21 +20,6 @@ use PHPUnit\Framework\Attributes\Group;
 #[CoversClass(CronActionsConfigEntity::class)]
 #[Group('cron_actions')]
 class CronActionsConfigEntityTest extends UnitTestCase {
-
-  /**
-   * Seconds in one hour.
-   */
-  private const SECONDS_PER_HOUR = 3600;
-
-  /**
-   * Seconds in one day.
-   */
-  private const SECONDS_PER_DAY = 86400;
-
-  /**
-   * Seconds in one week.
-   */
-  private const SECONDS_PER_WEEK = 604800;
 
   /**
    * {@inheritdoc}
@@ -76,74 +60,49 @@ class CronActionsConfigEntityTest extends UnitTestCase {
   }
 
   /**
-   * Creates a CronActionsConfigEntity with a specific interval value.
+   * Creates a CronActionsConfigEntity with a specific cron expression.
    *
-   * @param string $interval
-   *   The interval string: 'hourly', 'daily', or 'weekly'.
+   * @param string $cronExpression
+   *   A standard 5-field cron expression.
    *
    * @return \Drupal\cron_actions\Entity\CronActionsConfigEntity
    */
-  private function createEntityWithInterval(string $interval): CronActionsConfigEntity {
+  private function createEntityWithCronExpression(string $cronExpression): CronActionsConfigEntity {
     return new CronActionsConfigEntity(
-      ['id' => 'test_action', 'interval' => $interval],
+      ['id' => 'test_action', 'cron_expression' => $cronExpression],
       'cron_actions_config',
     );
   }
 
   /**
-   * Tests that getIntervalSeconds() returns 3600 for the 'hourly' interval.
+   * Tests that getCronExpression() returns the stored expression unmodified.
    */
-  public function testGetIntervalSecondsReturnsCorrectValueForHourly(): void {
+  public function testGetCronExpressionReturnsStoredExpression(): void {
     // Arrange
-    $entity = $this->createEntityWithInterval('hourly');
+    $entity = $this->createEntityWithCronExpression('0 * * * *');
 
     // Act
-    $seconds = $entity->getIntervalSeconds();
+    $expression = $entity->getCronExpression();
 
     // Assert
-    $this->assertSame(self::SECONDS_PER_HOUR, $seconds);
+    $this->assertSame('0 * * * *', $expression);
   }
 
   /**
-   * Tests that getIntervalSeconds() returns 86400 for the 'daily' interval.
+   * Tests that getCronExpression() returns the daily default expression.
    */
-  public function testGetIntervalSecondsReturnsCorrectValueForDaily(): void {
+  public function testGetCronExpressionReturnsDefaultForNewEntity(): void {
     // Arrange
-    $entity = $this->createEntityWithInterval('daily');
+    $entity = new CronActionsConfigEntity(
+      ['id' => 'test_action'],
+      'cron_actions_config',
+    );
 
     // Act
-    $seconds = $entity->getIntervalSeconds();
+    $expression = $entity->getCronExpression();
 
     // Assert
-    $this->assertSame(self::SECONDS_PER_DAY, $seconds);
-  }
-
-  /**
-   * Tests that getIntervalSeconds() returns 604800 for the 'weekly' interval.
-   */
-  public function testGetIntervalSecondsReturnsCorrectValueForWeekly(): void {
-    // Arrange
-    $entity = $this->createEntityWithInterval('weekly');
-
-    // Act
-    $seconds = $entity->getIntervalSeconds();
-
-    // Assert
-    $this->assertSame(self::SECONDS_PER_WEEK, $seconds);
-  }
-
-  /**
-   * Tests that getInterval() returns the stored interval string unmodified.
-   */
-  public function testGetIntervalReturnsStoredIntervalString(): void {
-    // Arrange
-    $entity = $this->createEntityWithInterval('daily');
-
-    // Act
-    $interval = $entity->getInterval();
-
-    // Assert
-    $this->assertSame('daily', $interval);
+    $this->assertSame('0 0 * * *', $expression);
   }
 
   /**
@@ -152,7 +111,7 @@ class CronActionsConfigEntityTest extends UnitTestCase {
   public function testGetCooldownDaysReturnsConfiguredValue(): void {
     // Arrange
     $entity = new CronActionsConfigEntity(
-      ['id' => 'test_action', 'interval' => 'daily', 'cooldown_days' => 30],
+      ['id' => 'test_action', 'cron_expression' => '0 0 * * *', 'cooldown_days' => 30],
       'cron_actions_config',
     );
 
@@ -172,7 +131,7 @@ class CronActionsConfigEntityTest extends UnitTestCase {
   public function testGetCooldownDaysReturnsZeroWhenThrottlingDisabled(): void {
     // Arrange
     $entity = new CronActionsConfigEntity(
-      ['id' => 'test_action', 'interval' => 'daily', 'cooldown_days' => 0],
+      ['id' => 'test_action', 'cron_expression' => '0 0 * * *', 'cooldown_days' => 0],
       'cron_actions_config',
     );
 
@@ -181,34 +140,6 @@ class CronActionsConfigEntityTest extends UnitTestCase {
 
     // Assert
     $this->assertSame(0, $cooldownDays);
-  }
-
-  /**
-   * Data provider for all three supported interval values.
-   *
-   * @return array<string, array{string, int}>
-   */
-  public static function provideIntervalToSeconds(): array {
-    return [
-      'hourly converts to 3600 seconds' => ['hourly', 3600],
-      'daily converts to 86400 seconds' => ['daily', 86400],
-      'weekly converts to 604800 seconds' => ['weekly', 604800],
-    ];
-  }
-
-  /**
-   * Tests getIntervalSeconds() for all supported interval values.
-   */
-  #[DataProvider('provideIntervalToSeconds')]
-  public function testGetIntervalSecondsCoversAllSupportedIntervals(string $interval, int $expectedSeconds): void {
-    // Arrange
-    $entity = $this->createEntityWithInterval($interval);
-
-    // Act
-    $actual = $entity->getIntervalSeconds();
-
-    // Assert
-    $this->assertSame($expectedSeconds, $actual);
   }
 
 }

@@ -14,7 +14,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 /**
  * Provides the list builder for CronActionsConfigEntity.
  *
- * Displays all cron actions with their interval, status, and operation links
+ * Displays all cron actions with their schedule, status, and operation links
  * including inline enable/disable toggles.
  */
 class CronActionsListBuilder extends ConfigEntityListBuilder {
@@ -43,7 +43,7 @@ class CronActionsListBuilder extends ConfigEntityListBuilder {
    */
   public function buildHeader(): array {
     $header['label'] = $this->t('Label');
-    $header['interval'] = $this->t('Interval');
+    $header['cron_expression'] = $this->t('Schedule');
     $header['source'] = $this->t('Source');
     $header['action'] = $this->t('Action');
     $header['cooldown'] = $this->t('Cooldown');
@@ -58,7 +58,7 @@ class CronActionsListBuilder extends ConfigEntityListBuilder {
   public function buildRow(EntityInterface $entity): array {
     /** @var \Drupal\cron_actions\Entity\CronActionsConfigEntity $entity */
     $row['label'] = $entity->label();
-    $row['interval'] = $this->formatInterval($entity->getInterval());
+    $row['cron_expression'] = $entity->getCronExpression();
     $row['source'] = $entity->getSourceId() ?: $this->t('Not configured');
     $row['action'] = $entity->getActionId() ?: $this->t('Not configured');
     $row['cooldown'] = $entity->getCooldownDays() > 0
@@ -95,23 +95,5 @@ class CronActionsListBuilder extends ConfigEntityListBuilder {
     }
 
     return $operations;
-  }
-
-  /**
-   * Returns the human-readable label for an interval identifier.
-   *
-   * @param string $interval
-   *   One of: hourly, daily, weekly.
-   *
-   * @return \Drupal\Core\StringTranslation\TranslatableMarkup|string
-   *   The translated interval label.
-   */
-  private function formatInterval(string $interval): mixed {
-    return match ($interval) {
-      'hourly' => $this->t('Hourly'),
-      'daily' => $this->t('Daily'),
-      'weekly' => $this->t('Weekly'),
-      default => $interval,
-    };
   }
 }

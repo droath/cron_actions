@@ -50,7 +50,7 @@ use Drupal\cron_actions\Plugin\CronActionSource\CronActionSourceInterface;
  *     "id",
  *     "label",
  *     "status",
- *     "interval",
+ *     "cron_expression",
  *     "source_id",
  *     "source_configuration",
  *     "action_id",
@@ -67,11 +67,11 @@ class CronActionsConfigEntity extends ConfigEntityBase {
   protected string $label = '';
 
   /**
-   * The scheduling interval.
+   * The cron expression for scheduling.
    *
-   * One of: hourly, daily, weekly.
+   * Standard 5-field cron expression (e.g. '0 0 * * *' for daily at midnight).
    */
-  protected string $interval = 'daily';
+  protected string $cron_expression = '0 0 * * *';
 
   /** The source plugin ID. */
   protected string $source_id = '';
@@ -101,21 +101,10 @@ class CronActionsConfigEntity extends ConfigEntityBase {
   protected int $cooldown_days = 0;
 
   /**
-   * Returns the scheduling interval identifier.
+   * Returns the cron expression for scheduling.
    */
-  public function getInterval(): string {
-    return $this->interval;
-  }
-
-  /**
-   * Returns the interval duration in seconds.
-   */
-  public function getIntervalSeconds(): int {
-    return match ($this->interval) {
-      'hourly' => 3600,
-      'weekly' => 604800,
-      default => 86400,
-    };
+  public function getCronExpression(): string {
+    return $this->cron_expression;
   }
 
   /**
