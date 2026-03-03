@@ -6,64 +6,59 @@ namespace Drupal\cron_actions\Entity;
 
 use Drupal\Core\Entity\EntityStorageInterface;
 use Drupal\Core\Config\Entity\ConfigEntityBase;
-use Drupal\Core\Entity\Attribute\ConfigEntityType;
-use Drupal\cron_actions\Form\CronActionsDeleteForm;
-use Drupal\Core\StringTranslation\TranslatableMarkup;
-use Drupal\Core\Entity\Routing\AdminHtmlRouteProvider;
-use Drupal\cron_actions\Form\CronActionsConfigEntityForm;
-use Drupal\cron_actions\Controller\CronActionsListBuilder;
 use Drupal\cron_actions\Plugin\CronAction\CronActionInterface;
 use Drupal\cron_actions\Plugin\CronActionSource\CronActionSourceInterface;
 
 /**
  * Defines the Cron Actions configuration entity.
+ *
+ * @ConfigEntityType(
+ *   id = "cron_actions_config",
+ *   label = @Translation("Cron Action"),
+ *   label_collection = @Translation("Cron Actions"),
+ *   label_singular = @Translation("cron action"),
+ *   label_plural = @Translation("cron actions"),
+ *   config_prefix = "config",
+ *   entity_keys = {
+ *     "id" = "id",
+ *     "label" = "label",
+ *     "status" = "status"
+ *   },
+ *   handlers = {
+ *     "list_builder" = "Drupal\cron_actions\Controller\CronActionsListBuilder",
+ *     "form" = {
+ *       "add" = "Drupal\cron_actions\Form\CronActionsConfigEntityForm",
+ *       "edit" = "Drupal\cron_actions\Form\CronActionsConfigEntityForm",
+ *       "delete" = "Drupal\cron_actions\Form\CronActionsDeleteForm"
+ *     },
+ *     "route_provider" = {
+ *       "html" = "Drupal\Core\Entity\Routing\AdminHtmlRouteProvider"
+ *     }
+ *   },
+ *   links = {
+ *     "collection" = "/admin/config/system/cron-actions",
+ *     "add-form" = "/admin/config/system/cron-actions/add",
+ *     "edit-form" = "/admin/config/system/cron-actions/{cron_actions_config}/edit",
+ *     "delete-form" = "/admin/config/system/cron-actions/{cron_actions_config}/delete"
+ *   },
+ *   admin_permission = "administer cron actions",
+ *   label_count = {
+ *     "singular" = "@count cron action",
+ *     "plural" = "@count cron actions"
+ *   },
+ *   config_export = {
+ *     "id",
+ *     "label",
+ *     "status",
+ *     "interval",
+ *     "source_id",
+ *     "source_configuration",
+ *     "action_id",
+ *     "action_configuration",
+ *     "cooldown_days"
+ *   }
+ * )
  */
-#[ConfigEntityType(
-  id: 'cron_actions_config',
-  label: new TranslatableMarkup('Cron Action'),
-  label_collection: new TranslatableMarkup('Cron Actions'),
-  label_singular: new TranslatableMarkup('cron action'),
-  label_plural: new TranslatableMarkup('cron actions'),
-  config_prefix: 'config',
-  entity_keys: [
-    'id' => 'id',
-    'label' => 'label',
-    'status' => 'status',
-  ],
-  handlers: [
-    'list_builder' => CronActionsListBuilder::class,
-    'form' => [
-      'add' => CronActionsConfigEntityForm::class,
-      'edit' => CronActionsConfigEntityForm::class,
-      'delete' => CronActionsDeleteForm::class,
-    ],
-    'route_provider' => [
-      'html' => AdminHtmlRouteProvider::class,
-    ],
-  ],
-  links: [
-    'collection' => '/admin/config/system/cron-actions',
-    'add-form' => '/admin/config/system/cron-actions/add',
-    'edit-form' => '/admin/config/system/cron-actions/{cron_actions_config}/edit',
-    'delete-form' => '/admin/config/system/cron-actions/{cron_actions_config}/delete',
-  ],
-  admin_permission: 'administer cron actions',
-  label_count: [
-    'singular' => '@count cron action',
-    'plural' => '@count cron actions',
-  ],
-  config_export: [
-    'id',
-    'label',
-    'status',
-    'interval',
-    'source_id',
-    'source_configuration',
-    'action_id',
-    'action_configuration',
-    'cooldown_days',
-  ],
-)]
 class CronActionsConfigEntity extends ConfigEntityBase {
   /** The cron action ID. */
   protected string $id = '';

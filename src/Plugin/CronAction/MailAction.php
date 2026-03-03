@@ -26,7 +26,6 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  * )
  */
 class MailAction extends CronActionBase implements ContainerFactoryPluginInterface {
-
   /** The token service, or NULL when Token module is not available. */
   protected readonly ?object $token;
 
@@ -201,5 +200,4 @@ class MailAction extends CronActionBase implements ContainerFactoryPluginInterfa
     // @phpstan-ignore-next-line
     return $this->token->replace($text, $context);
   }
-
 }

@@ -22,11 +22,8 @@ use Drupal\Component\Annotation\Plugin;
  * @Annotation
  */
 class CronActionSource extends Plugin {
-
   /**
    * The plugin ID.
-   *
-   * @var string
    */
   public string $id;
 
@@ -47,5 +44,4 @@ class CronActionSource extends Plugin {
    * @ingroup plugin_translatable
    */
   public $description;
-
 }

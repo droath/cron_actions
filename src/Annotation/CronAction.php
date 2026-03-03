@@ -23,11 +23,8 @@ use Drupal\Component\Annotation\Plugin;
  * @Annotation
  */
 class CronAction extends Plugin {
-
   /**
    * The plugin ID.
-   *
-   * @var string
    */
   public string $id;
 
@@ -59,5 +56,4 @@ class CronAction extends Plugin {
    * @var string[]
    */
   public array $required_context_types = [];
-
 }
