@@ -27,7 +27,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  */
 class MailAction extends CronActionBase implements ContainerFactoryPluginInterface {
   /** The token service, or NULL when Token module is not available. */
-  protected readonly ?object $token;
+  protected ?object $token;
 
   /**
    * Constructs a new MailAction instance.
@@ -49,8 +49,8 @@ class MailAction extends CronActionBase implements ContainerFactoryPluginInterfa
     array $configuration,
     string $plugin_id,
     mixed $plugin_definition,
-    protected readonly MailManagerInterface $mailManager,
-    protected readonly LanguageManagerInterface $languageManager,
+    protected MailManagerInterface $mailManager,
+    protected LanguageManagerInterface $languageManager,
     ?object $token,
   ) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
